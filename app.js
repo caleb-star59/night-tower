@@ -4,7 +4,18 @@
   const NM = 1852;                      // metres per nautical mile
   const PROVIDERS = [                   // free open ADS-B feeds, tried in order
     { name: "adsb.lol",       url: (a, r) => `https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}` },
-    { name: "adsb.fi",        url: (a, r) => `https://opendata.adsb.fi/api/v2/lat/${a.lat}/lon/${a.lon}/dist/${r}` }
+    { name: "adsb.fi",        url: (a, r) => `https://opendata.adsb.fi/api/v2/lat/${a.lat}/lon/${a.lon}/dist/${r}` },
+    // OpenSky allows browser requests with no account, but only about 400 a day, so it refreshes every 15 s.
+    { name: "OpenSky", every: 15000, url: (a, r) => {
+        const dLat = r / 60, dLon = r / (60 * Math.cos(a.lat * Math.PI / 180));
+        return `https://opensky-network.org/api/states/all?lamin=${(a.lat - dLat).toFixed(3)}&lomin=${(a.lon - dLon).toFixed(3)}&lamax=${(a.lat + dLat).toFixed(3)}&lomax=${(a.lon + dLon).toFixed(3)}`;
+      },
+      parse: j => (j.states || []).map(s => ({
+        hex: s[0], flight: s[1] || "", lon: s[5], lat: s[6],
+        alt_baro: s[8] ? "ground" : s[7] != null ? Math.round(s[7] * 3.281) : undefined,
+        gs: s[9] != null ? s[9] * 1.944 : undefined, track: s[10] ?? undefined,
+        baro_rate: s[11] != null ? Math.round(s[11] * 196.85) : undefined, squawk: s[14] || undefined
+      })) }
   ];
   const OVERPASS = "https://overpass-api.de/api/interpreter";   // OpenStreetMap airport layout
   const ROUTES = "https://api.adsb.lol/api/0/routeset";         // callsign -> origin/destination
@@ -40,7 +51,7 @@
     .setView([current.lat, current.lon], 13.5);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · planes: adsb.lol, adsb.fi · radio: <a href="https://www.liveatc.net">LiveATC.net</a>'
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · planes: adsb.lol, adsb.fi, OpenSky Network · radio: <a href="https://www.liveatc.net">LiveATC.net</a>'
   }).addTo(map);
   map.createPane("layout"); map.getPane("layout").style.zIndex = 350;
   const layoutRenderer = L.canvas({ pane: "layout", padding: 0.3 });   // one canvas for all runways and taxiways
@@ -208,11 +219,14 @@
       const r = await fetch(PROVIDERS[i].url(current, radius), { signal: ctrl.signal, cache: "no-store" });
       if (!r.ok) throw new Error(r.status);
       const j = await r.json();
-      return j.ac || j.aircraft || [];
+      return PROVIDERS[i].parse ? PROVIDERS[i].parse(j) : (j.ac || j.aircraft || []);
     } finally { clearTimeout(t); }
   }
+  let lastOk = 0;
   async function poll(force) {
     if (inflight && !force) return;
+    const every = PROVIDERS[providerIdx].every;
+    if (!force && every && Date.now() - lastOk < every) return;
     inflight = true;
     let list = null;
     for (let n = 0; n < PROVIDERS.length && !list; n++) {
@@ -222,6 +236,7 @@
     inflight = false;
     const live = $("live");
     if (!list) { live.textContent = "OFFLINE"; live.classList.add("wait"); return; }
+    lastOk = Date.now();
     live.textContent = "LIVE"; live.classList.remove("wait");
     live.title = `${list.length} aircraft from ${PROVIDERS[providerIdx].name}`;
     lastList = list;
