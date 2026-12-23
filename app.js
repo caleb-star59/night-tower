@@ -6,7 +6,7 @@
     { name: "adsb.lol",       url: (a, r) => `https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}` },
     { name: "adsb.fi",        url: (a, r) => `https://opendata.adsb.fi/api/v2/lat/${a.lat}/lon/${a.lon}/dist/${r}` },
     // OpenSky allows browser requests with no account, but only about 400 a day, so it refreshes every 15 s.
-    { name: "OpenSky", every: 15000, url: (a, r) => {
+    { name: "OpenSky", every: 15000, wait: 25000, url: (a, r) => {
         const dLat = r / 60, dLon = r / (60 * Math.cos(a.lat * Math.PI / 180));
         return `https://opensky-network.org/api/states/all?lamin=${(a.lat - dLat).toFixed(3)}&lomin=${(a.lon - dLon).toFixed(3)}&lamax=${(a.lat + dLat).toFixed(3)}&lomax=${(a.lon + dLon).toFixed(3)}`;
       },
@@ -20,7 +20,7 @@
     { name: "adsb.lol via relay 1", every: 8000, url: (a, r) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(`https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}`) },
     { name: "adsb.lol via relay 2", every: 8000, url: (a, r) => "https://api.codetabs.com/v1/proxy/?quest=" + `https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}` }
   ];
-  const VERSION = "v11";
+  const VERSION = "v12";
   const OVERPASS = "https://overpass-api.de/api/interpreter";   // OpenStreetMap airport layout
   const ROUTES = "https://api.adsb.lol/api/0/routeset";         // callsign -> origin/destination
   // Main channels. Sub-sectors (north/south approach, departure) fold into these. Tower is the main one.
@@ -219,7 +219,7 @@
 
   const results = {};   // source name -> last result, shown when you tap LIVE/OFFLINE
   async function fetchFrom(i) {
-    const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 8000);
+    const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), PROVIDERS[i].wait || 8000);
     try {
       const r = await fetch(PROVIDERS[i].url(current, radius), { signal: ctrl.signal });
       if (!r.ok) { results[PROVIDERS[i].name] = "error " + r.status; throw new Error(r.status); }
