@@ -14,7 +14,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <main id="map" aria-label="Live airport map"></main>
@@ -40,18 +40,19 @@
   <div id="card-note"></div>
 </section>
 
+<div id="ch-menu" hidden role="menu"></div>
 <footer id="bar" aria-label="Radio channel">
   <button id="ch-prev" type="button" aria-label="Previous channel">‹</button>
-  <div id="ch-mid">
+  <button id="ch-mid" type="button" aria-haspopup="true" aria-expanded="false">
     <div id="ch-name"></div>
     <div id="ch-sub"></div>
-  </div>
+  </button>
   <button id="ch-next" type="button" aria-label="Next channel">›</button>
   <a id="listen" href="#" target="_blank" rel="noopener">Listen</a>
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="airports.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="airports.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@
     get(k, d) { try { const v = localStorage.getItem("nt." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem("nt." + k, JSON.stringify(v)); } catch {} }
   };
-  let current = airports.find(a => a.icao === store.get("airport")) || airports[0];
+  let current = airports.find(a => a.icao === store.get("airport2")) || airports[0];
   let radius = RANGES.includes(store.get("radius")) ? store.get("radius") : 40;
   let channel = CHANNELS.some(c => c.id === store.get("channel")) ? store.get("channel") : "twr";
   let providerIdx = 0, timer = null, inflight = false;
@@ -310,11 +310,25 @@
   }
   function stepChannel(d) {
     const i = CHANNELS.findIndex(c => c.id === channel);
-    channel = CHANNELS[(i + d + CHANNELS.length) % CHANNELS.length].id;
-    store.set("channel", channel);
+    setChannel(CHANNELS[(i + d + CHANNELS.length) % CHANNELS.length].id);
+  }
+  function setChannel(id) {
+    channel = id; store.set("channel", channel);
     updatePlanes(lastList);
     hint(channel === "all" ? "Showing every plane" : `Glowing planes are the ones likely on ${chLabel(channel)}`);
   }
+  $("ch-mid").addEventListener("click", e => {
+    e.stopPropagation();
+    const m = $("ch-menu"), open = m.hidden;
+    if (open) m.innerHTML = CHANNELS.map(c => `<button type="button" role="menuitem" data-ch="${c.id}" aria-current="${c.id === channel}"><span>${esc(c.label)}${c.main ? " (Main)" : ""}</span><small>${lastCounts[c.id] ?? ""}</small></button>`).join("");
+    m.hidden = !open; $("ch-mid").setAttribute("aria-expanded", open);
+  });
+  $("ch-menu").addEventListener("click", e => {
+    const b = e.target.closest("button[data-ch]"); if (!b) return;
+    $("ch-menu").hidden = true; $("ch-mid").setAttribute("aria-expanded", false);
+    setChannel(b.dataset.ch);
+  });
+  document.addEventListener("click", e => { if (!e.target.closest("#ch-menu,#ch-mid")) $("ch-menu").hidden = true; });
   $("ch-prev").addEventListener("click", () => stepChannel(-1));
   $("ch-next").addEventListener("click", () => stepChannel(1));
 
@@ -350,7 +364,7 @@
 
   function pickAirport(a) {
     if (!a || a === current) return;
-    current = a; store.set("airport", a.icao);
+    current = a; store.set("airport2", a.icao);
     closeCard(); planeLayer.clearLayers(); markers.clear();
     drawAirportBtn(); drawRing(); drawBar({});
     map.setView([a.lat, a.lon], 13.5);

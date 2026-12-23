@@ -68,10 +68,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 #bar{position:fixed;z-index:750;left:0;right:0;bottom:0;background:var(--gold);color:#1a1300;display:grid;grid-template-columns:44px 1fr 44px auto;align-items:center;gap:6px;
   padding:8px calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px)}
 #bar button{background:none;border:0;font-size:30px;font-weight:700;min-height:44px;line-height:1}
-#ch-mid{text-align:center}
+#ch-mid{text-align:center;background:none;border:0;color:inherit;min-height:44px;padding:0}
+#ch-name::after{content:" ▾";font-size:12px}
 #ch-name{font-weight:800;font-size:17px}
 #ch-name b{font-weight:900;margin-right:6px}
 #ch-sub{font-size:12px;opacity:.75}
 #listen{background:#1a1300;color:var(--gold);text-decoration:none;font-weight:800;border-radius:999px;padding:11px 16px;min-height:44px}
 button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.pl svg{transition:none}}
+#ch-menu{position:fixed;z-index:800;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 72px);width:min(92vw,360px);
+  background:rgba(20,26,51,.98);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:6px}
+#ch-menu button{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-radius:10px;padding:12px 14px;min-height:48px;font-size:16px;text-align:left}
+#ch-menu button[aria-current=true]{background:var(--gold);color:#1a1300;font-weight:700}
+#ch-menu small{opacity:.7}

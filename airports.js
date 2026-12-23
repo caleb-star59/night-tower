@@ -4,20 +4,20 @@
 // atc: the page on LiveATC.net that lists that airport's live radio feeds.
 window.NT_AIRPORTS = [
   {
-    icao: "KBDL",
-    name: "Bradley International",
-    city: "Windsor Locks, CT",
-    lat: 41.9389,
-    lon: -72.6832,
-    atc: "https://www.liveatc.net/search/?icao=KBDL"
-  },
-  {
     icao: "KJFK",
     name: "John F. Kennedy International",
     city: "New York, NY",
     lat: 40.6413,
     lon: -73.7781,
     atc: "https://www.liveatc.net/search/?icao=KJFK"
+  },
+  {
+    icao: "KBDL",
+    name: "Bradley International",
+    city: "Windsor Locks, CT",
+    lat: 41.9389,
+    lon: -72.6832,
+    atc: "https://www.liveatc.net/search/?icao=KBDL"
   },
   {
     icao: "EGLL",
