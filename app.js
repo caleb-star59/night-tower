@@ -15,8 +15,12 @@
         alt_baro: s[8] ? "ground" : s[7] != null ? Math.round(s[7] * 3.281) : undefined,
         gs: s[9] != null ? s[9] * 1.944 : undefined, track: s[10] ?? undefined,
         baro_rate: s[11] != null ? Math.round(s[11] * 196.85) : undefined, squawk: s[14] || undefined
-      })) }
+      })) },
+    // Public relays that add the browser permission adsb.lol leaves out.
+    { name: "adsb.lol via relay 1", every: 8000, url: (a, r) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(`https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}`) },
+    { name: "adsb.lol via relay 2", every: 8000, url: (a, r) => "https://api.codetabs.com/v1/proxy/?quest=" + `https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}` }
   ];
+  const VERSION = "v10";
   const OVERPASS = "https://overpass-api.de/api/interpreter";   // OpenStreetMap airport layout
   const ROUTES = "https://api.adsb.lol/api/0/routeset";         // callsign -> origin/destination
   // Main channels. Sub-sectors (north/south approach, departure) fold into these. Tower is the main one.
@@ -216,7 +220,7 @@
   async function fetchFrom(i) {
     const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 8000);
     try {
-      const r = await fetch(PROVIDERS[i].url(current, radius), { signal: ctrl.signal, cache: "no-store" });
+      const r = await fetch(PROVIDERS[i].url(current, radius), { signal: ctrl.signal });
       if (!r.ok) throw new Error(r.status);
       const j = await r.json();
       return PROVIDERS[i].parse ? PROVIDERS[i].parse(j) : (j.ac || j.aircraft || []);
@@ -235,7 +239,7 @@
     }
     inflight = false;
     const live = $("live");
-    if (!list) { live.textContent = "OFFLINE"; live.classList.add("wait"); return; }
+    if (!list) { live.textContent = "OFFLINE"; live.classList.add("wait"); hint(`Can't reach plane data right now (${VERSION}). Retrying.`); return; }
     lastOk = Date.now();
     live.textContent = "LIVE"; live.classList.remove("wait");
     live.title = `${list.length} aircraft from ${PROVIDERS[providerIdx].name}`;
