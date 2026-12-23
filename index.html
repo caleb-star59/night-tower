@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Night Tower</title>
+<meta name="description" content="Live aircraft over a night-blue airport map, with runways, taxiways and tower radio channels for your airports.">
+<meta name="theme-color" content="#141a33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Night Tower">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="map" aria-label="Live airport map"></main>
+
+<div id="top">
+  <button id="apt-btn" type="button" aria-haspopup="true" aria-expanded="false"><span id="apt-code"></span><span class="chev">▾</span></button>
+  <div id="live" aria-live="polite">LIVE</div>
+  <button id="range-btn" type="button" aria-label="Range">40 nm</button>
+</div>
+<div id="apt-menu" hidden role="menu"></div>
+<div id="hint" aria-live="polite"></div>
+
+<section id="card" hidden aria-label="Selected aircraft">
+  <div id="card-head">
+    <div><span id="card-call"></span> <span id="card-type"></span></div>
+    <button id="follow" type="button" aria-pressed="false">Follow</button>
+  </div>
+  <div id="card-row">
+    <span id="card-route"></span>
+    <span><span class="k">SPD</span> <b id="card-spd"></b></span>
+    <span><span class="k">ALT</span> <b id="card-alt"></b></span>
+  </div>
+  <div id="card-note"></div>
+</section>
+
+<footer id="bar" aria-label="Radio channel">
+  <button id="ch-prev" type="button" aria-label="Previous channel">‹</button>
+  <div id="ch-mid">
+    <div id="ch-name"></div>
+    <div id="ch-sub"></div>
+  </div>
+  <button id="ch-next" type="button" aria-label="Next channel">›</button>
+  <a id="listen" href="#" target="_blank" rel="noopener">Listen</a>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="airports.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
