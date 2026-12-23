@@ -20,7 +20,7 @@
     { name: "adsb.lol via relay 1", every: 8000, url: (a, r) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(`https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}`) },
     { name: "adsb.lol via relay 2", every: 8000, url: (a, r) => "https://api.codetabs.com/v1/proxy/?quest=" + `https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}` }
   ];
-  const VERSION = "v10";
+  const VERSION = "v11";
   const OVERPASS = "https://overpass-api.de/api/interpreter";   // OpenStreetMap airport layout
   const ROUTES = "https://api.adsb.lol/api/0/routeset";         // callsign -> origin/destination
   // Main channels. Sub-sectors (north/south approach, departure) fold into these. Tower is the main one.
@@ -217,14 +217,28 @@
     if (selected) markers.has(selected) ? drawCard() : closeCard();
   }
 
+  const results = {};   // source name -> last result, shown when you tap LIVE/OFFLINE
   async function fetchFrom(i) {
     const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 8000);
     try {
       const r = await fetch(PROVIDERS[i].url(current, radius), { signal: ctrl.signal });
-      if (!r.ok) throw new Error(r.status);
+      if (!r.ok) { results[PROVIDERS[i].name] = "error " + r.status; throw new Error(r.status); }
       const j = await r.json();
+      results[PROVIDERS[i].name] = "OK";
       return PROVIDERS[i].parse ? PROVIDERS[i].parse(j) : (j.ac || j.aircraft || []);
+    } catch (e) {
+      if (!results[PROVIDERS[i].name] || results[PROVIDERS[i].name] === "OK") results[PROVIDERS[i].name] = e.name === "AbortError" ? "timed out" : (String(e.message || e).slice(0, 40) || "blocked");
+      throw e;
     } finally { clearTimeout(t); }
+  }
+  $("live").addEventListener("click", () => {
+    const lines = PROVIDERS.map(p => `${p.name}: ${results[p.name] || "not tried yet"}`);
+    alertBox(`Night Tower ${VERSION}\n` + lines.join("\n"));
+  });
+  function alertBox(t) {
+    let b = $("diag");
+    if (!b) { b = document.createElement("pre"); b.id = "diag"; document.body.appendChild(b); b.addEventListener("click", () => b.remove()); }
+    b.textContent = t + "\n\nTap to close";
   }
   let lastOk = 0;
   async function poll(force) {

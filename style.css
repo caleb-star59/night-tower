@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #apt-btn,#range-btn{background:rgba(40,48,86,.92);border:1px solid rgba(255,255,255,.18);
   border-radius:999px;min-height:44px;padding:0 16px;font-weight:700}
 #apt-btn .chev{margin-left:6px;opacity:.7;font-size:12px}
-#live{background:#ef3b2d;color:#fff;font-weight:800;font-size:13px;letter-spacing:.5px;border-radius:7px;padding:4px 9px}
+#live{border:0;min-height:32px;background:#ef3b2d;color:#fff;font-weight:800;font-size:13px;letter-spacing:.5px;border-radius:7px;padding:4px 9px}
 #live.wait{background:#666}
 #apt-menu{position:fixed;z-index:800;top:calc(env(safe-area-inset-top) + 62px);left:calc(env(safe-area-inset-left) + 14px);
   background:rgba(20,26,51,.97);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:6px;min-width:250px}
@@ -81,3 +81,4 @@ button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #ch-menu button{display:flex;justify-content:space-between;width:100%;background:none;border:0;border-radius:10px;padding:12px 14px;min-height:48px;font-size:16px;text-align:left}
 #ch-menu button[aria-current=true]{background:var(--gold);color:#1a1300;font-weight:700}
 #ch-menu small{opacity:.7}
+#diag{position:fixed;z-index:900;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 70px);margin:0;background:#0e1326;color:#fff;border:1px solid #5a4ff0;border-radius:14px;padding:14px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
