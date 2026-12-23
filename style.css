@@ -6,7 +6,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #map{position:fixed;inset:0;background:var(--night)}
 .leaflet-container{background:var(--night);font:inherit}
 /* tint the dark basemap toward night blue */
-.leaflet-tile-pane{filter:brightness(1.35) sepia(.55) hue-rotate(195deg) saturate(2.4) contrast(.95)}
+.leaflet-tile-pane{filter:invert(1) grayscale(1) brightness(.55) contrast(1.4) sepia(.6) hue-rotate(190deg) saturate(2.2)}
 .leaflet-control-attribution{background:rgba(14,19,38,.7)!important;color:#7f86ad!important;font-size:9px}
 .leaflet-control-attribution a{color:#a9b0d6!important}
 .leaflet-bottom{bottom:calc(env(safe-area-inset-bottom) + 64px)}

@@ -4,7 +4,6 @@
   const NM = 1852;                      // metres per nautical mile
   const PROVIDERS = [                   // free open ADS-B feeds, tried in order
     { name: "adsb.lol",       url: (a, r) => `https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}` },
-    { name: "airplanes.live", url: (a, r) => `https://api.airplanes.live/v2/point/${a.lat}/${a.lon}/${r}` },
     { name: "adsb.fi",        url: (a, r) => `https://opendata.adsb.fi/api/v2/lat/${a.lat}/lon/${a.lon}/dist/${r}` }
   ];
   const OVERPASS = "https://overpass-api.de/api/interpreter";   // OpenStreetMap airport layout
@@ -39,9 +38,9 @@
   // ================= map =================
   const map = L.map("map", { zoomControl: false, worldCopyJump: true, zoomSnap: 0.5 })
     .setView([current.lat, current.lon], 13.5);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png", {
-    subdomains: "abcd", maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a> · planes: adsb.lol, airplanes.live · radio: <a href="https://www.liveatc.net">LiveATC.net</a>'
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · planes: adsb.lol, adsb.fi · radio: <a href="https://www.liveatc.net">LiveATC.net</a>'
   }).addTo(map);
   map.createPane("layout"); map.getPane("layout").style.zIndex = 350;
   const layoutLayer = L.layerGroup().addTo(map);
