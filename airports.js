@@ -37,3 +37,7 @@ window.NT_AIRPORTS = [
     atc: "https://www.liveatc.net/search/?icao=LFPG"
   }
 ];
+
+// Relay address for live aircraft (a Cloudflare Worker running relay-worker.js).
+// Leave empty until it's set up, e.g. "https://night-tower.yourname.workers.dev"
+window.NT_RELAY = "";

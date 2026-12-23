@@ -3,6 +3,7 @@
   const POLL_MS = 5000;                 // aircraft refresh
   const NM = 1852;                      // metres per nautical mile
   const PROVIDERS = [                   // free open ADS-B feeds, tried in order
+    ...(window.NT_RELAY ? [{ name: "Night Tower relay", url: (a, r) => `${window.NT_RELAY.replace(/\/$/, "")}/?lat=${a.lat}&lon=${a.lon}&r=${r}` }] : []),
     { name: "adsb.lol",       url: (a, r) => `https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}` },
     { name: "adsb.fi",        url: (a, r) => `https://opendata.adsb.fi/api/v2/lat/${a.lat}/lon/${a.lon}/dist/${r}` },
     // OpenSky allows browser requests with no account, but only about 400 a day, so it refreshes every 15 s.
@@ -20,7 +21,7 @@
     { name: "adsb.lol via relay 1", every: 8000, url: (a, r) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(`https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}`) },
     { name: "adsb.lol via relay 2", every: 8000, url: (a, r) => "https://api.codetabs.com/v1/proxy/?quest=" + `https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}` }
   ];
-  const VERSION = "v12";
+  const VERSION = "v13";
   const OVERPASS = "https://overpass-api.de/api/interpreter";   // OpenStreetMap airport layout
   const ROUTES = "https://api.adsb.lol/api/0/routeset";         // callsign -> origin/destination
   // Main channels. Sub-sectors (north/south approach, departure) fold into these. Tower is the main one.
