@@ -36,13 +36,14 @@
   let routesOff = false;
 
   // ================= map =================
-  const map = L.map("map", { zoomControl: false, worldCopyJump: true, zoomSnap: 0.5 })
+  const map = L.map("map", { zoomControl: false, worldCopyJump: true, zoomSnap: 0.5, preferCanvas: true, fadeAnimation: false })
     .setView([current.lat, current.lon], 13.5);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · planes: adsb.lol, adsb.fi · radio: <a href="https://www.liveatc.net">LiveATC.net</a>'
   }).addTo(map);
   map.createPane("layout"); map.getPane("layout").style.zIndex = 350;
+  const layoutRenderer = L.canvas({ pane: "layout", padding: 0.3 });   // one canvas for all runways and taxiways
   const layoutLayer = L.layerGroup().addTo(map);
   const trailLayer = L.layerGroup().addTo(map);
   const planeLayer = L.layerGroup().addTo(map);
@@ -108,29 +109,29 @@
     ways.sort((a, b) => (order[a.k] ?? 0) - (order[b.k] ?? 0));
     for (const w of ways) {
       const g = w.g;
-      if (w.k === "apron") L.polygon(g, { pane: "layout", stroke: false, fillColor: "#2a3358", fillOpacity: .9, interactive: false }).addTo(layoutLayer);
-      else if (w.k === "terminal" || w.k === "hangar") L.polygon(g, { pane: "layout", color: "#4b5585", weight: 1, fillColor: "#343e6b", fillOpacity: 1, interactive: false }).addTo(layoutLayer);
+      if (w.k === "apron") L.polygon(g, { pane: "layout", renderer: layoutRenderer, stroke: false, fillColor: "#2a3358", fillOpacity: .9, interactive: false }).addTo(layoutLayer);
+      else if (w.k === "terminal" || w.k === "hangar") L.polygon(g, { pane: "layout", renderer: layoutRenderer, color: "#4b5585", weight: 1, fillColor: "#343e6b", fillOpacity: 1, interactive: false }).addTo(layoutLayer);
       else if (w.k === "taxiway" || w.k === "taxilane") {
-        L.polyline(g, { pane: "layout", color: "#c9a227", weight: w.k === "taxiway" ? 1.6 : 1, opacity: .85, interactive: false }).addTo(layoutLayer);
+        L.polyline(g, { pane: "layout", renderer: layoutRenderer, color: "#c9a227", weight: w.k === "taxiway" ? 1.6 : 1, opacity: .85, interactive: false }).addTo(layoutLayer);
         if (w.ref && g.length) {
           const mid = g[Math.floor(g.length / 2)];
           if (!placed.some(p => p.ref === w.ref && distNm(p.at[0], p.at[1], mid[0], mid[1]) < 0.15)) {
             placed.push({ ref: w.ref, at: mid });
-            L.marker(mid, { pane: "layout", interactive: false, keyboard: false,
+            L.marker(mid, { pane: "layout", renderer: layoutRenderer, interactive: false, keyboard: false,
               icon: L.divIcon({ className: "twy", html: esc(w.ref), iconSize: [30, 12], iconAnchor: [15, 6] }) }).addTo(layoutLayer);
           }
         }
       } else if (w.k === "runway" && g.length > 1) {
         const halfW = (parseFloat(w.width) || 45) / 2;
-        L.polygon(offsetPoly(g, halfW), { pane: "layout", color: "#5c6694", weight: 1, fillColor: "#0b0f1f", fillOpacity: 1, interactive: false }).addTo(layoutLayer);
-        L.polyline(g, { pane: "layout", color: "#e8ebf8", weight: 1.5, dashArray: "10 10", opacity: .8, interactive: false }).addTo(layoutLayer);
+        L.polygon(offsetPoly(g, halfW), { pane: "layout", renderer: layoutRenderer, color: "#5c6694", weight: 1, fillColor: "#0b0f1f", fillOpacity: 1, interactive: false }).addTo(layoutLayer);
+        L.polyline(g, { pane: "layout", renderer: layoutRenderer, color: "#e8ebf8", weight: 1.5, dashArray: "10 10", opacity: .8, interactive: false }).addTo(layoutLayer);
         if (w.ref) {   // put each end's number at the threshold it belongs to
           const [e1, e2] = w.ref.split("/").map(s => s.trim());
           const a = g[0], b = g[g.length - 1], br = bearing(a[0], a[1], b[0], b[1]);
           const n1 = parseInt(e1, 10) * 10;
           const diff = Math.abs(((br - n1 + 540) % 360) - 180);
           const [startLbl, endLbl] = isNaN(n1) || diff < 90 ? [e1, e2] : [e2, e1];
-          [[a, startLbl], [b, endLbl]].forEach(([pt, t]) => t && L.marker(pt, { pane: "layout", interactive: false, keyboard: false,
+          [[a, startLbl], [b, endLbl]].forEach(([pt, t]) => t && L.marker(pt, { pane: "layout", renderer: layoutRenderer, interactive: false, keyboard: false,
             icon: L.divIcon({ className: "rwy", html: esc(t), iconSize: null }) }).addTo(layoutLayer));
         }
       }
@@ -171,11 +172,13 @@
 
   function updatePlanes(list) {
     const seen = new Set();
+    const sz = map.getSize(), view = sz.x > 0 && sz.y > 0 ? map.getBounds().pad(0.25) : null;
     const counts = { twr: 0, gnd: 0, clr: 0, app: 0, all: 0 };
     for (const p of list) {
       if (typeof p.lat !== "number" || typeof p.lon !== "number" || !p.hex) continue;
-      seen.add(p.hex);
       const ch = channelOf(p); if (ch) { counts[ch]++; counts.all++; }
+      if (view && p.hex !== selected && !view.contains([p.lat, p.lon])) continue;   // skip planes off screen
+      seen.add(p.hex);
       let m = markers.get(p.hex);
       if (!m) {
         m = { marker: L.marker([p.lat, p.lon], { icon: icon(p), keyboard: false }).on("click", e => { L.DomEvent.stop(e); select(p.hex); }).addTo(planeLayer), data: p, path: [] };
@@ -346,6 +349,7 @@
     el.classList.toggle("hide-twy", z < 15);
   }
   map.on("zoomend", zoomClasses);
+  map.on("moveend", () => updatePlanes(lastList));
 
   // ================= go =================
   drawAirportBtn(); drawRing(); drawBar({}); zoomClasses();

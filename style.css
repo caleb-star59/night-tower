@@ -6,7 +6,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #map{position:fixed;inset:0;background:var(--night)}
 .leaflet-container{background:var(--night);font:inherit}
 /* tint the dark basemap toward night blue */
-.leaflet-tile-pane{filter:invert(1) grayscale(1) brightness(.9) contrast(1.15) sepia(.7) hue-rotate(195deg) saturate(2.6)}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(205deg) brightness(.8) saturate(1.8)}
 .leaflet-control-attribution{background:rgba(14,19,38,.7)!important;color:#7f86ad!important;font-size:9px}
 .leaflet-control-attribution a{color:#a9b0d6!important}
 .leaflet-bottom{bottom:calc(env(safe-area-inset-bottom) + 64px)}
@@ -16,7 +16,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) 10px calc(env(safe-area-inset-left) + 14px);
   background:linear-gradient(rgba(14,19,38,.85),rgba(14,19,38,0));pointer-events:none}
 #top>*{pointer-events:auto}
-#apt-btn,#range-btn{background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18);
+#apt-btn,#range-btn{background:rgba(40,48,86,.92);border:1px solid rgba(255,255,255,.18);
   border-radius:999px;min-height:44px;padding:0 16px;font-weight:700}
 #apt-btn .chev{margin-left:6px;opacity:.7;font-size:12px}
 #live{background:#ef3b2d;color:#fff;font-weight:800;font-size:13px;letter-spacing:.5px;border-radius:7px;padding:4px 9px}
@@ -32,12 +32,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* aircraft */
 .pl{position:relative;width:30px;height:30px}
-.pl svg{position:absolute;left:0;top:0;width:30px;height:30px;transition:transform .9s linear;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.pl svg{position:absolute;left:0;top:0;width:30px;height:30px;transition:transform .9s linear}
 .pl svg path{fill:#f4f5fb;stroke:#2a2f4a;stroke-width:.5}
 .pl.gnd svg{transform-origin:50% 50%;width:24px;height:24px;left:3px;top:3px}
 .pl.off svg{opacity:.35}
 .pl.on svg path{fill:#fff}
-.pl.on svg{filter:drop-shadow(0 0 4px rgba(255,183,3,.9))}
+.pl.on svg path{stroke:#ffb703;stroke-width:1}
 .pl.sel svg path{fill:var(--gold);stroke:#5a3c00}
 .pl.sel::before{content:"";position:absolute;left:-22px;top:-22px;width:74px;height:74px;border-radius:50%;background:radial-gradient(rgba(160,70,255,.55),rgba(160,70,255,0) 70%)}
 .cs{position:absolute;left:34px;top:4px;white-space:nowrap;background:rgba(60,66,100,.82);color:#fff;font-weight:700;font-size:12px;
