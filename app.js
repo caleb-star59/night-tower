@@ -18,10 +18,10 @@
         baro_rate: s[11] != null ? Math.round(s[11] * 196.85) : undefined, squawk: s[14] || undefined
       })) },
     // Public relays that add the browser permission adsb.lol leaves out.
-    { name: "adsb.lol via relay 1", every: 8000, url: (a, r) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(`https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}`) },
-    { name: "adsb.lol via relay 2", every: 8000, url: (a, r) => "https://api.codetabs.com/v1/proxy/?quest=" + `https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}` }
+    { name: "adsb.lol via relay 1", every: 8000, wait: 20000, url: (a, r) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(`https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}`) },
+    { name: "adsb.lol via relay 2", every: 8000, wait: 20000, url: (a, r) => "https://api.codetabs.com/v1/proxy/?quest=" + `https://api.adsb.lol/v2/point/${a.lat}/${a.lon}/${r}` }
   ];
-  const VERSION = "v13";
+  const VERSION = "v14";
   const OVERPASS = "https://overpass-api.de/api/interpreter";   // OpenStreetMap airport layout
   const ROUTES = "https://api.adsb.lol/api/0/routeset";         // callsign -> origin/destination
   // Main channels. Sub-sectors (north/south approach, departure) fold into these. Tower is the main one.
@@ -54,9 +54,10 @@
   // ================= map =================
   const map = L.map("map", { zoomControl: false, worldCopyJump: true, zoomSnap: 0.5, preferCanvas: true, fadeAnimation: false })
     .setView([current.lat, current.lon], 13.5);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · planes: adsb.lol, adsb.fi, OpenSky Network · radio: <a href="https://www.liveatc.net">LiveATC.net</a>'
+  // Plain basemap: land, water and outlines only, no highway or street labels. Runways and taxiways are drawn on top.
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 19, maxNativeZoom: 16,
+    attribution: 'Map &copy; Esri, OpenStreetMap contributors · planes: adsb.lol, adsb.fi, OpenSky Network · radio: <a href="https://www.liveatc.net">LiveATC.net</a>'
   }).addTo(map);
   map.createPane("layout"); map.getPane("layout").style.zIndex = 350;
   const layoutRenderer = L.canvas({ pane: "layout", padding: 0.3 });   // one canvas for all runways and taxiways
